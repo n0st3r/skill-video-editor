@@ -1,7 +1,7 @@
 ---
 name: edicao-video
 license: MIT
-description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece três estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário) e Painel (notícia em tela dividida). Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente. Para motion design ou animação do zero, prefira motion-pop.
+description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece quatro estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário), Painel (notícia em tela dividida) e Air-Back (objetos 3D flutuando atrás da pessoa, com luz no rosto). Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente. Para motion design ou animação do zero, prefira motion-pop.
 ---
 
 # Edição de vídeo
@@ -17,17 +17,18 @@ Antes do roteiro, defina o estilo. Se o usuário já indicou um, use-o. Se não 
 | **1. Vitrine** | Fundo claro, cartões, gráficos e números animados; um objeto se transforma na próxima cena | comparação, números, tecnologia, tutorial |
 | **2. Dossiê** | Quase preto, vermelho e osso; palavras montadas no ritmo da voz, tarjas e desenhos de linha | história, polêmica, curiosidade |
 | **3. Painel** | Tela dividida: imagens em cima, rosto embaixo, etiqueta na divisão; corte seco | notícia, novidade, lista de fatos |
+| **4. Air-Back** | A pessoa em tela cheia; objetos 3D e texto grande flutuam atrás dela, iluminam o rosto e fazem sombra na parede | fala direta para a câmera, anúncio, divulgação, sem imagens de apoio |
 
 Também existe a edição **livre** (seções 4 a 8): legenda com contorno, texto atrás da pessoa, fogo e VFX. Use-a quando pedirem esses efeitos.
 
-**Num dos três estilos, leia [referencias/estilos.md](referencias/estilos.md) e siga-o.** Ele substitui as seções 4, 5, 5b e 8 no que for diferente: nada de legenda com contorno, tremor, clarão ou texto atrás da pessoa. Corte de silêncio, áudio, conferência e limites continuam valendo.
+**Num dos quatro estilos, leia [referencias/estilos.md](referencias/estilos.md) e siga-o.** Ele substitui as seções 4, 5, 5b e 8 no que for diferente: em Vitrine, Dossiê e Painel, nada de legenda com contorno, tremor, clarão ou texto atrás da pessoa. Corte de silêncio, áudio, conferência e limites continuam valendo.
 
 ```powershell
 python scripts/estilos.py still pasta vitrine roteiro.json previa.jpg
 python scripts/estilos.py render pasta vitrine roteiro.json saida.mp4 4
 ```
 
-Antes, rode `preparar.py`, `transcrever.py`, `rastrear.py` (para o enquadramento seguir o rosto) e, para tirar pausas, `cortes.py`. Rode `still` e olhe a folha antes de `render`. Trocar de estilo exige outro roteiro, pois cada um tem seus componentes.
+Antes, rode `preparar.py`, `transcrever.py`, `rastrear.py` (para o enquadramento seguir o rosto) e, para tirar pausas, `cortes.py`. Rode `still` e olhe a folha antes de `render`. Trocar de estilo exige outro roteiro, pois cada um tem seus componentes. O Air-Back também precisa de `recortar.py` no vídeo inteiro e de placa de vídeo com OpenGL 3.3 (a integrada serve).
 
 ## 1. Fluxo
 
@@ -45,7 +46,7 @@ Requer FFmpeg e Python 3.10+. Crie o ambiente fora da pasta da skill:
 
 ```powershell
 python -m venv env
-env/Scripts/python -m pip install faster-whisper mediapipe opencv-contrib-python onnxruntime scipy pillow numpy resvg-py
+env/Scripts/python -m pip install faster-whisper mediapipe opencv-contrib-python onnxruntime scipy pillow numpy resvg-py moderngl
 env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos.py" trabalho/models
 ```
 
@@ -60,7 +61,7 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 | `legendas.py` | `pasta saida.mp4 [largura altura]` | vídeo com legenda dinâmica; se houver `track.json`, o corte segue o rosto |
 | `recortar.py` | `pasta [ini-fim,ini-fim]` | `alpha.mkv` cinza sem perda; recorta só os trechos pedidos, em segundos |
 | `cortes.py` | `pasta ini fim [limiar_dB] [pausa_min]` | `seg.json` com os trechos falados; avisa palavra que ficou quase toda fora |
-| `estilos.py` | `still\|render pasta estilo roteiro.json saida` | folha de prévia ou MP4 pronto num dos três estilos |
+| `estilos.py` | `still\|render pasta estilo roteiro.json saida` | folha de prévia ou MP4 pronto num dos quatro estilos (`air-back` chama `airback.py` e `objetos3d.py`) |
 | `rastrear.py` | `pasta` | `track.json`: `h` = mãos (21 pontos), `f` = rosto |
 
 `exemplos/roteiro_*.json` mostram o formato de cada estilo. Os demais arquivos de `exemplos/` vêm de projetos reais. **São referência, não ferramentas prontas:** tempos, textos, resolução (848×478 → 1920×1080) e posições estão fixos. Copie e adapte.

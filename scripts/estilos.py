@@ -1,4 +1,4 @@
-"""Três estilos de edição prontos: vitrine, dossie, painel.
+"""Estilos de edição prontos: vitrine, dossie, painel e air-back (este em airback.py).
 python estilos.py still  pasta estilo roteiro.json saida.jpg [t1,t2,...]   (segundos de saída; sem lista = meio e fim de cada cena)
 python estilos.py render pasta estilo roteiro.json saida.mp4 [processos]
 Lê cfr.mp4, words.json, audio.wav (ou a16.wav) e, se houver, track.json. Formato do roteiro: referencias/estilos.md"""
@@ -523,7 +523,8 @@ def efeito(k,sr=48000):
     x=np.zeros(int(.7*sr));c=efeito("clique")*.6
     for a in np.arange(0,.62,.07):i=int((a+r.random()*.02)*sr);x[i:i+len(c)]+=c
     return x
-def trilha(sai_wav):
+def trilha(sai_wav,sons=None,efeito=efeito):
+  """voz tratada + efeitos; sons = [(tempo, nome)] ou None para colher das cenas"""
   f=f"{DIR}/audio.wav" if os.path.exists(f"{DIR}/audio.wav") else f"{DIR}/a16.wav";sr=48000
   le=lambda *a:np.frombuffer(sp.run(["ffmpeg","-v","error","-i",f,*a,"-ac","1","-ar",str(sr),"-f","f32le","-"],capture_output=True,check=True).stdout,np.float32)
   bruto=le();x=le("-af","highpass=f=75,afftdn=nr=8,acompressor=threshold=-20dB:ratio=2.5")
@@ -533,7 +534,9 @@ def trilha(sai_wav):
   for a,b in SEG:
     k=x[int(a*sr):int(a*sr)+int(round((b-a)*sr))].copy();q=min(240,len(k)//2);g=np.linspace(0,1,q);k[:q]*=g;k[len(k)-q:]*=g[::-1];o.append(k)
   v=np.concatenate(o);n=int(DUR*sr);v=np.pad(v,(0,max(0,n-len(v))))[:n];m=np.abs(v)>.02;v=v*(.13/max(1e-4,np.sqrt((v[m]**2).mean()) if m.any() else 1));s=np.zeros(n+sr);SONS.clear()
-  for i,c in enumerate(CENAS):quadro_saida(c.ini+c.dur*.5)
+  if sons is not None:SONS.extend(sons)
+  else:
+    for i,c in enumerate(CENAS):quadro_saida(c.ini+c.dur*.5)
   for t,k in sorted(set((round(t,2),k) for t,k in SONS)):
     if 0<=t<DUR:e=efeito(k);i=int(t*sr);z=s[i:i+len(e)];z+=e[:len(z)]
   h=np.ones(int(.08*sr))/int(.08*sr);env=np.convolve(np.abs(v),h,"same");d=1-.55*np.clip(env/.07,0,1);y=v+s[:n]*d*.32*(ROT.get("efeitos",1.));np.save(sai_wav+".npy",y.astype(np.float32));y=np.tanh(y*1.05)
@@ -541,7 +544,7 @@ def trilha(sai_wav):
   os.remove(sai_wav+".npy");return len(SONS)
 def carrega(d,est,rot):
   global DIR,EST,ROT,RAIZ,SEG,PAL,PALO,CENAS,GR,DEST,FX,DUR,FONTES
-  if est not in TEMA:raise SystemExit("estilo deve ser: "+", ".join(TEMA))
+  if est not in TEMA:raise SystemExit("estilo deve ser: "+", ".join([*TEMA,"air-back"]))
   DIR,EST=d,est;ROT=json.load(open(rot,encoding="utf8"));RAIZ=os.path.dirname(os.path.abspath(rot));FONTES=next((p for p in (f"{d}/models",f"{d}/../models",os.environ.get("ESTILOS_FONTES","")) if p and os.path.exists(f"{p}/InterTight.ttf")),None)
   if not FONTES:raise SystemExit("fontes ausentes: rode modelos.py "+d+"/models")
   TEMA[est].update(ROT.get("cores",{}));C=sorted(ROT["cenas"],key=lambda c:c["ini"]);a,b=C[0]["ini"],C[-1]["fim"]
@@ -555,6 +558,7 @@ def carrega(d,est,rot):
     X=np.array([np.mean([p[:2] for p in f["f"]],0) if f["f"] else (np.nan,)*2 for f in json.load(open(f"{d}/track.json"))],float);ok=~np.isnan(X[:,0])
     if ok.any():from scipy.ndimage import gaussian_filter1d;FX=np.stack([gaussian_filter1d(np.interp(np.arange(len(X)),np.flatnonzero(ok),X[ok,k]),18) for k in(0,1)],1)
 def main():
+  if len(sys.argv)>3 and sys.argv[3]=="air-back":import airback;return airback.main()
   m,d,est,rot,out=sys.argv[1:6];carrega(d,est,rot);cv2.setNumThreads(1 if m=="parte" else 0)
   if m=="still":
     T=[float(x) for x in sys.argv[6].split(",")] if len(sys.argv)>6 else [x for c in CENAS for x in (c.ini+c.dur*.5,c.fim-.05)];I=[cv2.resize(quadro_saida(min(t,DUR-.01)),(360,640),interpolation=cv2.INTER_AREA) for t in T];n=min(8,len(I));I+=[np.zeros_like(I[0])]*(-len(I)%n);Image.fromarray(np.vstack([np.hstack(I[k:k+n]) for k in range(0,len(I),n)])).save(out,quality=90);print("tempos",[round(t,2) for t in T])

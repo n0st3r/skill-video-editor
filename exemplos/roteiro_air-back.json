@@ -1,0 +1,24 @@
+{
+  "estilo": "air-back",
+  "ini": 0.0,
+  "fim": 12.0,
+  "objetos": [
+    { "tipo": "balao", "em": 0.3, "fim": 1.8 },
+    { "tipo": "claquete", "em": 2.0, "bate": 2.4, "texto": "Exemplo", "fim": 3.8 },
+    { "tipo": "raio", "em": 4.0, "fim": 5.4 },
+    { "tipo": "engrenagens", "em": 5.6, "lado": "esquerda", "fim": 7.4 },
+    { "tipo": "ampulheta", "em": 9.6, "luz": "#FFB347", "fim": 11.6 }
+  ],
+  "destaques": [
+    {
+      "linhas": [
+        { "texto": "TEXTO", "em": 7.7 },
+        { "texto": "ATRÁS", "em": 8.0 }
+      ],
+      "fim": 9.2
+    }
+  ],
+  "zooms": [
+    { "em": 4.0, "forca": 0.08 }
+  ]
+}

@@ -1,20 +1,20 @@
-# Estilos prontos: vitrine, dossie, painel
+# Estilos prontos: vitrine, dossie, painel, air-back
 
-Medidos quadro a quadro em três vídeos de referência e recriados em `scripts/estilos.py`. Saída vertical 1080×1920, 30 fps. O estilo muda paleta, fontes, legenda, transição e componentes; a fala é a mesma.
+Vitrine, Dossiê e Painel foram medidos quadro a quadro em três vídeos de referência e recriados em `scripts/estilos.py`. O Air-Back é próprio, em `scripts/airback.py`. Saída vertical 1080×1920, 30 fps. O estilo muda paleta, fontes, legenda, transição e componentes; a fala é a mesma.
 
 ## Como escolher
 
-| | Vitrine | Dossiê | Painel |
-|---|---|---|---|
-| Sensação | lançamento de produto | documentário, mistério | notícia rápida |
-| Bom para | comparação, números, tutorial, tecnologia | história, polêmica, curiosidade, suspense | novidade, lista de fatos, muita imagem de apoio |
-| Precisa de | dados ou telas para mostrar | boa narrativa; quase nenhuma mídia | vídeos ou imagens de apoio |
-| Rosto | cartão arredondado embaixo | tela cheia, em poucos momentos | metade de baixo, fixo |
-| Trabalho | maior | médio | menor |
+| | Vitrine | Dossiê | Painel | Air-Back |
+|---|---|---|---|---|
+| Sensação | lançamento de produto | documentário, mistério | notícia rápida | a pessoa num estúdio com objetos no ar |
+| Bom para | comparação, números, tutorial, tecnologia | história, polêmica, curiosidade, suspense | novidade, lista de fatos, muita imagem de apoio | fala direta, anúncio, divulgação |
+| Precisa de | dados ou telas para mostrar | boa narrativa; quase nenhuma mídia | vídeos ou imagens de apoio | recorte da pessoa, rosto rastreado e parede livre ao lado |
+| Rosto | cartão arredondado embaixo | tela cheia, em poucos momentos | metade de baixo, fixo | tela cheia o tempo todo |
+| Trabalho | maior | médio | menor | menor no roteiro, maior no render |
 
 Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina mal com Dossiê.
 
-## O que vale para os três
+## O que vale para todos
 
 - **A animação nasce da palavra.** Todo elemento entra quando é citado. Se a fala não o cita, ele não entra.
 - **Uma ideia por tela.** Troque o visual a cada 2 a 4 s, sem deixar dois elementos disputarem o olhar.
@@ -95,9 +95,50 @@ Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina
 
 **Evite:** transição enfeitada, cartão cobrindo o rosto, texto pequeno sobre a imagem. Mídia que já tem legenda queimada compete com a etiqueta.
 
+## 4. Air-Back
+
+**Ideia:** a pessoa fala em tela cheia e o que ela cita aparece no ar, atrás dela, como se estivesse na sala.
+
+- **Camadas:** parede → sombra → objeto ou texto → pessoa recortada → legenda. A mão que passa na frente cobre o objeto.
+- **Objetos:** gerados por código na placa de vídeo, com metal, plástico e vidro, reflexo de estúdio e sombra. Nenhum modelo ou imagem é baixado.
+- **Luz:** cada objeto ilumina o rosto (malha 3D do `track.json`), a roupa e a parede com a própria cor.
+- **Câmera:** a pessoa desliza para o lado oposto ao objeto e desce quando entra texto atrás da cabeça.
+- **Legenda:** Anton branca com contorno; a palavra falada fica amarela e salta.
+
+| Objeto | Combina com |
+|---|---|
+| `balao` | saudação, conversa, comentário |
+| `claquete` | vídeo, gravação, começo; bate na palavra de `bate` |
+| `raio` | rapidez, energia, novidade; solta descargas |
+| `engrenagens` | automação, processo, sistema |
+| `play` | vídeo, edição, canal |
+| `estrela` | qualidade, destaque, nota |
+| `ampulheta` | espera, prazo, "em breve" |
+
+```json
+{
+  "objetos": [
+    {"tipo": "claquete", "em": "vídeo", "bate": "teste", "texto": "Vídeo teste"},
+    {"tipo": "engrenagens", "em": "automação", "lado": "esquerda"}
+  ],
+  "destaques": [{"linhas": ["muito", "legal"]}],
+  "zooms": [{"em": "automação", "forca": 0.09}]
+}
+```
+
+- `ini`, `fim`, `trechos`, `cortar` e `efeitos` funcionam como nos outros estilos; sem `ini` e `fim`, usa da primeira à última palavra.
+- `em`, `fim` e `bate`: segundo do original ou palavra falada, procurada a partir do item anterior.
+- `objetos`: `tipo`, `em`, `fim` (padrão: 2,2 s ou o próximo item), `lado` (`direita` ou `esquerda`), `x`, `y`, `escala`, `luz` (`"#3A8BFF"`), `forca` da luz e `texto` (só na claquete).
+- `destaques`: texto gigante atrás da cabeça. Uma ou duas linhas curtas; cada uma entra quando é falada e sai da legenda. Se a palavra falada for outra, use `{"texto": "...", "em": ...}`. `estrelas: false` tira as estrelas.
+- `zooms`: `em`, `dura`, `forca`. `legenda: false` desliga a legenda; `quebras` fixa os grupos, com todas as palavras faladas na ordem, menos as dos destaques.
+
+**Antes:** `preparar.py`, `transcrever.py`, `rastrear.py` e `recortar.py` sem intervalo. O render leva mais tempo que o dos outros estilos.
+
+**Evite:** objeto a cada palavra, dois destaques em menos de 5 s, rosto que ocupa a largura toda (o objeto some atrás da cabeça; grave um pouco mais de longe), `lado` sem parede livre no vídeo original (confira no `still`).
+
 ---
 
-## Formato do roteiro
+## Formato do roteiro (Vitrine, Dossiê e Painel)
 
 ```json
 {
@@ -146,13 +187,13 @@ Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina
 | `acesso` | `itens`, `estado` (`texto`, `em`) |
 | `cta` | `acao`, `palavra`, `sub`, `em` |
 
-Exemplos: `exemplos/roteiro_vitrine.json`, `roteiro_dossie.json`, `roteiro_painel.json`. Os tempos deles são fictícios.
+Exemplos: `exemplos/roteiro_vitrine.json`, `roteiro_dossie.json`, `roteiro_painel.json`, `roteiro_air-back.json`. Os tempos deles são fictícios.
 
 ## Som
 
-Os efeitos são sintetizados pelo script e abaixam sozinhos sob a fala. São escolha desta skill: a medição das referências não permitiu separar com segurança efeito, música e voz. Vitrine: cliques e sopros. Dossiê: grave, obturador, carimbo. Painel: quase silencioso.
+Os efeitos são sintetizados pelo script e abaixam sozinhos sob a fala. São escolha desta skill: a medição das referências não permitiu separar com segurança efeito, música e voz. Vitrine: cliques e sopros. Dossiê: grave, obturador, carimbo. Painel: quase silencioso. Air-Back: um som por objeto.
 
-## Criar um quarto estilo a partir de uma referência
+## Criar outro estilo a partir de uma referência
 
 1. `ffprobe`, folha com 1 quadro por segundo e folhas densas (15 quadros por segundo) nas transições.
 2. Transcreva e ligue cada animação à palavra que a dispara.

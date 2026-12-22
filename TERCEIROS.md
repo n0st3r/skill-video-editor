@@ -10,5 +10,6 @@ A licença MIT cobre apenas os arquivos desta skill. Nada abaixo vem no pacote: 
 - Fonte Instrument Serif: https://github.com/google/fonts/tree/main/ofl/instrumentserif
 - Fonte JetBrains Mono: https://github.com/google/fonts/tree/main/ofl/jetbrainsmono
 - Fonte Silkscreen: https://github.com/google/fonts/tree/main/ofl/silkscreen
+- ModernGL (objetos 3D do estilo Air-Back): https://github.com/moderngl/moderngl
 - FFmpeg: https://ffmpeg.org/legal.html
 - Logos e nomes de marcas pertencem aos seus donos; a MIT não dá direito sobre eles.
