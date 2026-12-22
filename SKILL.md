@@ -18,6 +18,8 @@ Antes do roteiro, defina o estilo. Se o usuário já indicou um, use-o. Se não 
 | **2. Dossiê** | Quase preto, vermelho e osso; palavras montadas no ritmo da voz, tarjas e desenhos de linha | história, polêmica, curiosidade |
 | **3. Painel** | Tela dividida: imagens em cima, rosto embaixo, etiqueta na divisão; corte seco | notícia, novidade, lista de fatos |
 
+**Edição de impacto** (tremor, glitch, clarão, quebra de logo, explosões, texto gigante, robô ou objeto 3D, trilha e efeitos sonoros): leia [referencias/efeitos.md](referencias/efeitos.md) e use `efeitos.py`, `explosao.py` e `som.py`. Se o usuário fala pedidos dentro do próprio vídeo, siga-os e tire essas frases do corte final.
+
 Também existe a edição **livre** (seções 4 a 8): legenda com contorno, texto atrás da pessoa, fogo e VFX. Use-a quando pedirem esses efeitos.
 
 **Num dos três estilos, leia [referencias/estilos.md](referencias/estilos.md) e siga-o.** Ele substitui as seções 4, 5, 5b e 8 no que for diferente: nada de legenda com contorno, tremor, clarão ou texto atrás da pessoa. Corte de silêncio, áudio, conferência e limites continuam valendo.
@@ -45,7 +47,7 @@ Requer FFmpeg e Python 3.10+. Crie o ambiente fora da pasta da skill:
 
 ```powershell
 python -m venv env
-env/Scripts/python -m pip install faster-whisper mediapipe opencv-contrib-python onnxruntime scipy pillow numpy resvg-py
+env/Scripts/python -m pip install faster-whisper mediapipe opencv-contrib-python onnxruntime scipy pillow numpy resvg-py numba
 env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos.py" trabalho/models
 ```
 
@@ -61,6 +63,9 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 | `recortar.py` | `pasta [ini-fim,ini-fim]` | `alpha.mkv` cinza sem perda; recorta só os trechos pedidos, em segundos |
 | `cortes.py` | `pasta ini fim [limiar_dB] [pausa_min]` | `seg.json` com os trechos falados; avisa palavra que ficou quase toda fora |
 | `estilos.py` | `still\|render pasta estilo roteiro.json saida` | folha de prévia ou MP4 pronto num dos três estilos |
+| `efeitos.py` | `still\|render pasta fx.json saida` | transições, VFX, texto atrás, neon, cacos, legendas em pílula |
+| `explosao.py` | `saida.npy [semente] [tipo] [quadros]` | explosão volumétrica para o `efeitos.py` (precisa de `numba`) |
+| `som.py` | `pasta som.json entrada.mp4 saida.mp4` | voz tratada, trilha própria, efeitos, −14 LUFS |
 | `rastrear.py` | `pasta` | `track.json`: `h` = mãos (21 pontos), `f` = rosto |
 
 `exemplos/roteiro_*.json` mostram o formato de cada estilo. Os demais arquivos de `exemplos/` vêm de projetos reais. **São referência, não ferramentas prontas:** tempos, textos, resolução (848×478 → 1920×1080) e posições estão fixos. Copie e adapte.
@@ -68,6 +73,7 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 - `sim.py`: fogo por simulação de fluido seguindo a mão.
 - `comp.py`: composição do projeto do fogo; lê o antigo `alpha.npy`, troque pela leitura de `alpha.mkv` (função `alpha` de `dinamico.py`) (texto atrás, fogo, luz 3D, faíscas, zoom, legendas).
 - `wb.py`: estabiliza cor e exposição. `sfx.py`: efeitos sonoros sintetizados.
+- `blender/`: cena 3D casada com a filmagem e robô montável.
 
 ## 4. Legendas dinâmicas
 
