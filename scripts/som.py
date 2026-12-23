@@ -228,7 +228,7 @@ def main():
                 "-c:a", "pcm_s16le", base + ".wav"], check=True)
         I, pico = medir(base + ".wav"); ganho += -14 - I
     sp.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", base + ".wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", saida], check=True)
+            "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", saida], check=True)
     os.remove(base + "0.wav"); os.remove(base + ".wav")
     print(f"pronto: {saida} | {I} LUFS, pico {pico} dBTP")
 

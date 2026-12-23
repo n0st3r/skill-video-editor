@@ -1,4 +1,4 @@
-"""Três estilos de edição prontos: vitrine, dossie, painel.
+"""Quatro estilos de edição prontos: vitrine, dossie, painel, soft.
 python estilos.py still  pasta estilo roteiro.json saida.jpg [t1,t2,...]   (segundos de saída; sem lista = meio e fim de cada cena)
 python estilos.py render pasta estilo roteiro.json saida.mp4 [processos]
 Lê cfr.mp4, words.json, audio.wav (ou a16.wav) e, se houver, track.json. Formato do roteiro: referencias/estilos.md"""
@@ -11,6 +11,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__))
 TEMA=dict(
  vitrine=dict(bg="#F4F4F6",tx="#17181A",fraco="#A9ABB0",ac="#1673C7",ok="#1E9E5A",card="#FFFFFF",escuro="#000000"),
  dossie =dict(bg="#05080B",tx="#DAD8C8",fraco="#6C716F",ac="#DE1F2B",ok="#DAD8C8",card="#1A2024",escuro="#A50B13"),
+ soft   =dict(bg="#F4F3F1",tx="#141414",fraco="#A5A29D",ac="#F0551F",ok="#F0551F",card="#FFFFFF",escuro="#111111"),
  painel =dict(bg="#E7EEF0",tx="#0B1013",fraco="#7D8589",ac="#D9714F",ok="#D9714F",card="#0B1013",escuro="#0B1013"))
 # ---------- base ----------
 cl=lambda x,a=0.,b=1.:a if x<a else b if x>b else x
@@ -288,6 +289,243 @@ def v_pergunta(cv,c,t):
     if x+L>W-60:x=60;y+=104
     p=mola(P(t,.25+i*.12,.3));por(cv,caixa(int(L),84,42,"#FFFFFF",14),x+L/2,y,p,min(1,p));esc(cv,o,x+L/2,y+13,38,650,E["tx"],al="m",a=min(1,p));x+=L+20
   y+=130;s=c["campo"] or "Comente aqui";a=c.em(c["em"],1.);n=int(len(s)*P(t,a,.045*len(s)));c.som(a,"teclas");por(cv,caixa(W-120,104,52,"#FFFFFF",16,E["tx"],4),W/2,y);L=esc(cv,s[:n],115,y+14,40,550,E["tx"]);ret(cv,122+L,y-24,126+L,y+24,E["tx"]) if int(t*2)%2==0 or n<len(s) else 0;disco(cv,W-112,y,36,E["tx"]);linha(cv,[(W-112,y+16),(W-112,y-14)],"#FFFFFF",6);linha(cv,[(W-125,y-2),(W-112,y-16),(W-99,y-2)],"#FFFFFF",6)
+# ---------- estilo soft: simples e limpo ----------
+ICO=dict(
+ comentar='<path d="M12 3.5c5 0 9 3.4 9 7.9s-4 7.9-9 7.9c-1 0-2-.1-2.900-.4L4.500 21l1-3.800C3.900 15.700 3 13.700 3 11.400 3 6.900 7 3.500 12 3.500z" fill="C"/>',
+ curtir='<path d="M12 20.500S3.200 15.300 3.200 9.200A4.700 4.700 0 0 1 12 6.900a4.700 4.700 0 0 1 8.800 2.300c0 6.100-8.800 11.300-8.800 11.300z" fill="C"/>',
+ seguir='<circle cx="10" cy="8" r="4" fill="C"/><path d="M2.500 20c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500z" fill="C"/><path d="M19 7v6M16 10h6" stroke="C" stroke-width="2.200" stroke-linecap="round"/>',
+ estrela='<path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z" fill="C"/>',
+ certo='<path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="C" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>',
+ cadeado='<rect x="5" y="10.500" width="14" height="10" rx="2.500" fill="C"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="C" stroke-width="2.200"/>',
+ enviar='<path d="M12 19V5.500M6 11l6-6 6 6" fill="none" stroke="C" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
+ mensagem='<path d="M21 3L10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z" fill="none" stroke="C" stroke-width="2.200" stroke-linejoin="round"/>',
+ pasta='<path d="M3 6.500A2 2 0 0 1 5 4.500h4.500l2 2.500H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="C"/>',
+ tocar='<path d="M8 5.500v13l10.500-6.500z" fill="C"/>',
+ brilho='<path d="M12 2.500l1.800 6.700 6.700 2.800-6.700 2.300L12 21.500l-1.800-7.200L3.500 12l6.700-2.800z" fill="C"/>')
+@lru_cache(80)
+def ico(n,tam,cor):
+  """ícone nomeado (ICO) ou imagem da pasta do roteiro, RGBA pré-multiplicado"""
+  if n in ICO:
+    import resvg_py,io as _io
+    s=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="{tam}" height="{tam}">{ICO[n].replace(chr(34)+"C"+chr(34),chr(34)+cor+chr(34))}</svg>'
+    i=Image.open(_io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=s)))).convert("RGBA")
+  else:
+    p=n if os.path.isabs(n) else os.path.join(RAIZ,n)
+    if not os.path.exists(p):raise SystemExit(f"ícone '{n}' não existe. Opções: {', '.join(ICO)} ou um PNG")
+    i=Image.open(p).convert("RGBA").resize((tam,tam),Image.LANCZOS)
+  k=np.asarray(i,np.float32);return np.dstack([k[...,:3]*k[...,3:]/255,k[...,3]]).astype(np.uint8)
+def bola(cv,n,x,y,r,p=1.,cor=None,tinta="#FFFFFF"):
+  """círculo colorido com ícone"""
+  if p<=0:return
+  por(cv,caixa(2*r,2*r,r,cor or TEMA[EST]["ac"],10),x,y,p,min(1,p));por(cv,ico(n,int(r*1.05),tinta),x,y,p,min(1,p))
+@lru_cache(2)
+def fundo_soft(cor):
+  b=np.empty((H,W,3),np.uint8);b[:]=hexa(cor);q=np.array(hexa(cor))*.955
+  for y in range(18,H,36):
+    for x in range(18,W,36):b[y-1:y+1,x-1:x+1]=q
+  return b
+CURVA=np.clip(255*(lambda x:x+.10*(x-.5)*(1-(2*x-1)**2)*2)(np.arange(256)/255),0,255).astype(np.uint8)
+def enquadra(t,a,b,w,h,alvo,z):
+  """escala e canto do recorte que mantém o rosto na altura pedida"""
+  s,i=origem_t(t);k=min(int(s*FPS),len(FX)-1) if FX is not None else 0
+  # aproximação lenta dentro de cada trecho, alternando o corte: quase imperceptível
+  z*=(1.03 if i%2 else 1.)+.006*min(8,s-SEG[i][0]);cx,cy=(FX[k]/[b,a]) if FX is not None else (.5,.42);e=max(w/b,h/a)*z;cy+=(.5-alvo)*h/e/a
+  cw,ch=w/e,h/e;return s,e,cl(cx*b-cw/2,0,b-cw),cl(cy*a-ch/2,0,a-ch)
+def rosto_soft(t,w,h,alvo=.4,z=1.):
+  f=quadro(f"{DIR}/cfr.mp4",origem_t(t)[0]);a,b=f.shape[:2];s,e,x,y=enquadra(t,a,b,w,h,alvo,z);o=cv2.warpAffine(f,np.array([[e,0,-x*e],[0,e,-y*e]],np.float32),(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+  if e>1.2:o=cv2.addWeighted(o,1.35,cv2.GaussianBlur(o,(0,0),2.2),-.35,0)
+  return cv2.LUT(o,CURVA)
+def bolha(cv,c,t,x=770,y=1235,r=196):
+  p=mola(P(t,.12,.32))
+  if p<=.05:return
+  q=max(8,int(2*r*p));por(cv,caixa(q,q,q//2,"#FFFFFF",22),x,y);cola(cv,rosto_soft(c.ini+t,q,q,.46,1.3),x-q/2,y-q/2,q/2)
+def cab(cv,c,t,y=236):
+  """cabeçalho pequeno: ícone + título"""
+  if not c["titulo"]:return
+  p=sai(P(t,.06,.25));x=100
+  if c["icone"]:por(cv,ico(c["icone"],54,TEMA[EST]["ac"]),x+27,y-16,p,p);x+=74
+  esc(cv,c["titulo"],x,y,50,620,TEMA[EST]["tx"],tr=-.035,a=p)
+def s_carrossel(cv,c,t):
+  """fila de cartões que anda; 'foco' ganha contorno quando a palavra é dita"""
+  I=c["itens"];w,h=300,534;g=34;y=250;n=len(I);d=c.dur;f=c["foco"] if c["foco"] is not None else n-1;tf=c.em(c["em"],d*.6);u=0.
+  for k in range(1,f+1):u+=io(P(t,.35+(tf-.35)*(k-1)/max(1,f),min(.42,(tf-.35)/max(1,f))))
+  for i,e in enumerate(I):
+    p=sai(P(t,.03+i*.05,.3));x=W/2-w/2+(i-u)*(w+g)+(1-p)*260
+    if x>W+20 or x+w<-20:continue
+    on=P(t,tf,.12) if i==f else 0
+    por(cv,caixa(w,h,30,"#FFFFFF",16),x+w/2,y+h/2)
+    if on:por(cv,caixa(w+16,h+16,38,TEMA[EST]["ac"]),x+w/2,y+h/2,1,on)
+    cola(cv,arte(e["midia"],w,h,t),x,y,30)
+    if e.get("texto"):por(cv,caixa(int(larg(e["texto"],28,620))+40,50,25,"#FFFFFF",8),x+w/2,y+h-46);esc(cv,e["texto"],x+w/2,y+h-37,28,620,TEMA[EST]["tx"],al="m")
+  if f:c.som(tf,"clique")
+def s_linha(cv,c,t):
+  """prévia com linha do tempo; as etiquetas acendem na palavra ou em sequência"""
+  I=c["itens"];w=W-200;h=400;y=280;cab(cv,c,t);por(cv,caixa(w,h,36,"#111111",20),W/2,y+h/2);cola(cv,arte(c["midia"],w,h,t),100,y,36)
+  Y=y+h+26;a=[c.em(e.get("em"),.3+i*(c.dur-.9)/len(I)) for i,e in enumerate(I)];hp=230;por(cv,caixa(w,hp,30,"#FFFFFF",16),W/2,Y+hp/2);x0,x1=132,W-132
+  for k in range(3):ret(cv,x0,Y+32+k*62,x1,Y+76+k*62,"#F1F0EE")
+  X=[x0]*3
+  for i,e in enumerate(I):
+    k=i%3;L=int(larg(e["texto"],27,620))+38;p=mola(P(t,a[i],.2))
+    if p>0:por(cv,caixa(L,44,11,TEMA[EST]["ac"] if i%2==0 else TEMA[EST]["tx"]),X[k]+L/2,Y+54+k*62,1,min(1,p),0,max(.1,p));esc(cv,e["texto"],X[k]+19,Y+63+k*62,27,620,"#FFFFFF",a=P(t,a[i]+.06,.1))
+    if p>0 and i%2==0:c.som(a[i],"tique")
+    X[k]+=L+10
+  q=x0+(x1-x0)*cl(t/c.dur);ret(cv,q-2,Y+16,q+2,Y+hp-16,TEMA[EST]["ac"])
+def s_alternar(cv,c,t):
+  """seletor de duas opções; a prévia acompanha a escolha"""
+  A,B=c["opcoes"];tb=c.em(B.get("em"),c.dur*.55);k=io(P(t,tb-.04,.24));E=TEMA[EST];c.som(tb,"clique");w,h=620,820 if c["bolha"] is False else 640
+  y=350;w=int(h*.72);bx=W-240;p=sai(P(t,.05,.25));por(cv,caixa(bx,112,56,"#FFFFFF",14),W/2,236,1,p);m=bx/2;por(cv,caixa(int(m-16),88,44,E["ac"]),W/2-m/2+m*k,236,1,p)
+  for i,o in enumerate((A,B)):
+    on=1-abs(k-i);X=W/2-m/2+m*i;esc(cv,o["texto"],X,251,40,620,E["tx"],al="m",a=p*(1-on));esc(cv,o["texto"],X,251,40,620,"#FFFFFF",al="m",a=p*on)
+  for i,o in enumerate((A,B)):
+    X=W/2+(i-k)*(w+90)
+    if -w<X<W+w:
+      por(cv,caixa(w,h,40,"#FFFFFF",22),X,y+h/2);im=rosto_soft(c.ini+t,w,h,.42,1.05) if o["midia"]=="rosto" else arte(o["midia"],w,h,t if i==0 else max(0,t-tb));cola(cv,im,X-w/2,y,40)
+def s_lista(cv,c,t):
+  """cartões brancos que recebem o visto quando a palavra é dita"""
+  cab(cv,c,t);E=TEMA[EST]
+  for i,e in enumerate(c["itens"]):
+    a=c.em(e.get("em"),.3+i*.6);p=sai(P(t,.08+i*.07,.28));q=mola(P(t,a,.24));y=370+i*158+(1-p)*40;por(cv,caixa(W-200,132,34,"#FFFFFF",14),W/2,y,1,p);por(cv,caixa(64,64,32,"#EDECEA"),172,y,1,p)
+    if q>0:bola(cv,e.get("icone","certo"),172,y,32,q,E["tx"] if e.get("alerta") else E["ac"]);c.som(a,"tique")
+    esc(cv,e["texto"],232,y+(4 if e.get("sub") else 14),cabe(e["texto"],42,W-380,620),620,E["tx"],tr=-.03,a=p*(.35+.65*min(1,q)))
+    if e.get("sub"):esc(cv,e["sub"],232,y+44,32,450,"#8A8782",tr=0,a=p*(.35+.65*min(1,q)))
+def s_cartao(cv,c,t,y=1416):
+  """cartão branco sobre o vídeo: ícone, rótulo pequeno, título e botão opcional que muda ao clique"""
+  a=c.em(c["em"],.2);b=c.em(c["some"]) if c["some"] else c.dur+1;p=mola(P(t,a,.26));q=1-P(t,b,.14);E=TEMA[EST]
+  if p<=0 or q<=0:return
+  c.som(a,"pop");y+=(1-min(1,p))*50;w=W-200;por(cv,caixa(w,156,38,"#FFFFFF",22),W/2,y,.94+.06*p,min(1,p)*q);A=min(1,p)*q
+  if c["icone"]:por(cv,ico(c["icone"],64,E["ac"]),180,y,1,A)
+  x=240 if c["icone"] else 146
+  if c["sub"]:esc(cv,c["sub"],x,y-16,30,450,"#8A8782",tr=0,a=A)
+  L=300 if c["botao"] else 0;esc(cv,c["cartao"],x,y+(34 if c["sub"] else 16),cabe(c["cartao"],46,W-150-x-L,640),640,E["tx"],tr=-.03,a=A)
+  if c["botao"]:
+    k=c.em(c["clica"],c.dur*.7);on=t>=k;s=c["feito"] if on and c["feito"] else c["botao"];w=int(larg(s,32,640))+64;e=1-.07*math.sin(math.pi*P(t,k,.2));por(cv,caixa(w,80,40,E["ac"] if on else E["tx"]),W-130-w/2,y,e,A);esc(cv,s,W-130-w/2,y+11,32,640,"#FFFFFF",al="m",a=A)
+    c.som(k,"clique")
+def s_comentar(cv,c,t,y=1416):
+  """campo de comentário sendo digitado e enviado"""
+  a=c.em(c["em"],.6);p=mola(P(t,c.em(c["entra"],max(0,a-.7)),.26));b=c.em(c["some"]) if c["some"] else c.dur+1;q=1-P(t,b,.14);E=TEMA[EST]
+  if p<=0 or q<=0:return
+  A=min(1,p)*q;s=c["campo"];n=int(round(len(s)*P(t,a,.06*len(s))));fim=a+.06*len(s)+.16;on=t>=fim;c.som(max(0,a-.7) if not c["entra"] else c.em(c["entra"]),"pop");c.som(a,"teclas");c.som(fim,"clique")
+  por(cv,caixa(W-200,128,64,"#FFFFFF",22),W/2,y,.94+.06*p,A);L=esc(cv,s[:n],164,y+17,50,620,E["tx"],tr=-.03,a=A) if n else 0
+  if not n:esc(cv,c["dica"] or "Adicione um comentário",168,y+14,40,450,"#A5A29D",a=A)
+  if n and int(t*2.500)%2==0 or 0<n<len(s):ret(cv,170+L,y-26,174+L,y+26,E["ac"],A)
+  e=1+.16*math.sin(math.pi*P(t,fim,.24));por(cv,caixa(92,92,46,E["ac"] if n else "#DAD7D2"),W-164,y,e,A);por(cv,ico("certo" if on else "enviar",52,"#FFFFFF"),W-164,y,e,A)
+def s_icones(cv,c,t,y=1420):
+  """botões redondos que surgem na palavra (curtir, seguir, estrela...)"""
+  I=c["itens"];T=[c.em(e.get("em"),.3+i*.5) for i,e in enumerate(I)];g=210;x=W/2-g*(len(I)-1)/2
+  for i,e in enumerate(I):
+    p=mola(P(t,T[i],.26));X=x+g*i
+    if p>0:
+      por(cv,sombra_tx(e["texto"],32,600,"sans"),X,y+92,1,min(1,p));bola(cv,e["icone"],X,y,54,p);esc(cv,e["texto"],X,y+100,32,600,"#FFFFFF",al="m",a=min(1,p));c.som(T[i],"pop")
+def vazio(cv,c,t):cab(cv,c,t)
+@lru_cache(400)
+def sombra_tx(s,tam,peso,f,tr=-.02):
+  im,L,b=tx(s,tam,peso,"#000000",f,tr);q=40;im=cv2.copyMakeBorder(im,q,q,q,q,cv2.BORDER_CONSTANT);k=cv2.GaussianBlur(im.astype(np.float32),(0,0),13)*1.15+cv2.GaussianBlur(im.astype(np.float32),(0,0),4)*.35;return np.clip(k*.62,0,255).astype(np.uint8)
+EST_TX={"~":("sans",300,62,-.02,74),"*":("sans",640,132,-.05,124),"_":("serif",400,146,-.02,122)}   # fonte, peso, tamanho, espaçamento, altura da linha
+def queixo(c,T0,T1):
+  """altura do queixo na tela (o maior valor no intervalo), para a legenda nunca cobrir o rosto"""
+  if QX is None:return 0
+  a,b=TAM;o=0
+  for T in np.linspace(T0,max(T0,min(T1,c.fim-.01)),4):s,e,x,y=enquadra(T,a,b,W,H,c["alvo"] or .4,c["zoom"] or 1.);o=max(o,(QX[min(int(s*FPS),len(QX)-1)]-y)*e)
+  return o
+QX=None;TAM=(H,W)
+def monta_soft():
+  """casa ROT['legendas'] com as palavras faladas; o que não estiver lá vira linha simples"""
+  O=[];i=0;L=ROT.get("legendas") or []
+  def simples(P_):
+    global PALO
+    B=[c.ini-.05 for c in CENAS];ps=[]
+    for w in P_:   # a linha nunca atravessa a troca de cena
+      if ps and sum(w[1]>=x for x in B)==ps[-1][0]:ps[-1][1].append(w)
+      else:ps.append((sum(w[1]>=x for x in B),[w]))
+    for _,P_ in ps:g=PALO;PALO=P_;O.extend(dict(k=0,l=[("",[(re.sub(r"[;:]$","",w).lower() if not (w.isupper() and len(norm(w))>1) and norm(w) not in PROPRIOS else w,a,b) for w,a,b in q])],a=q[0][1],b=q[-1][2]) for q in grupos(26));PALO=g
+  for s in L:
+    ls=[(x[0],x[1:]) if x[0] in "~*_" else ("",x) for x in s.split("|")];W_=[w for _,x in ls for w in x.split()];alvo=[norm(w) for w in W_ if norm(w)];j=next((k for k in range(i,len(PALO)) if [norm(p[0]) for p in PALO[k:k+len(alvo)]]==alvo),None)
+    if j is None:raise SystemExit(f"legenda não bate com a fala: {s!r}. Próximas palavras: {' '.join(p[0] for p in PALO[i:i+12])}")
+    simples(PALO[i:j]);it=iter(PALO[j:j+len(alvo)]);u=None;R=[]
+    for e,x in ls:
+      q=[]
+      for w in x.split():
+        if norm(w):u=next(it)
+        q.append((w,u[1],u[2]))
+      R.append((e,q))
+    O.append(dict(k=int(any(e for e,_ in ls)),l=R,a=PALO[j][1],b=PALO[j+len(alvo)-1][2]));i=j+len(alvo)
+  simples(PALO[i:]);return O
+def leg_soft(cv,c,t):
+  T=c.ini+t;lu=c.lay=="arte";tem=lu and c["bolha"] is not False;cor=TEMA[EST]["tx"] if lu else "#FFFFFF";carta=c.lay=="rosto" and c["tipo"]
+  for i,g in enumerate(GR):
+    n=GR[i+1]["a"] if i+1<len(GR) else 1e9;b=max(g["b"]-.1,min(n-.15,g["b"]+.55));b=min(b,n-.13)
+    if not g["a"]-.1<=T<b+.07 or not c.ini-.08<=g["a"]<c.fim-.05:continue
+    qx=0 if lu else queixo(c,g["a"],b)
+    q=1-P(T,b,.07)
+    if not g["k"]:   # linha simples: cada palavra aparece ao ser dita
+      tam,pe=50,600;F=[g["l"][0][1]]
+      if tem:   # ao lado da bolha: quebra em linhas curtas
+        F=[[]]
+        for w in g["l"][0][1]:
+          if F[-1] and larg(" ".join(x[0] for x in F[-1]+[w]),tam,pe)>430:F.append([])
+          F[-1].append(w)
+      for k,li in enumerate(F):
+        L=[larg(w[0],tam,pe) for w in li];e=tam*.25;tot=sum(L)+e*(len(L)-1);X=100 if tem else W/2-tot/2;y=(1215 if tem else (1400 if lu else min(max(1262,qx+88),1300 if carta else 1470)))+k*62
+        for w,l in zip(li,L):
+          p=P(T,w[1]-.05,.12)*q
+          if not lu:por(cv,sombra_tx(w[0],tam,pe,"sans"),X+l/2,y-14,1,p)
+          esc(cv,w[0],X,y,tam,pe,cor,a=p);X+=l+e
+      continue
+    alt=sum(EST_TX[e or "~"][4] for e,_ in g["l"]);y=(1010 if tem else 1180 if not lu else 1290)+(0 if len(g["l"])>1 else 60)
+    if not lu:y=max(y,qx+92)
+    if carta:y=min(y,1300-alt+60)
+    mx=W-200 if not tem else 860
+    for e,li in g["l"]:
+      f,pe,tam,tr,al=EST_TX[e or "~"];s=" ".join(w[0] for w in li);y0=y;tam=cabe(s,tam,mx if y<1050 or not tem else 470,pe,f,tr);X=100;esp=tam*(.25 if f=="sans" else .2);y+=al if e!="~" else al
+      yb=y0+{"~":0,"*":46,"_":46}[e or "~"]
+      for w in li:
+        l=larg(w[0],tam,pe,f,tr);k=int(math.floor((T-w[1]+.075)*FPS+1e-3))   # quadros desde a entrada
+        if e in("*","_"):
+          if 0<=k<3:ret(cv,X,yb-tam*.74,X+l*(.16 if k==0 else 1),yb+tam*(.06 if e=="*" else .16),cor,q)
+          on=float(k>=3)
+          if k>=0:SO_SOM.append((round(w[1]-.05,2),"tique" if e=="_" else "toque"))
+        else:on=P(T,w[1]-.05,.1)*.95
+        if on:
+          if not lu:por(cv,sombra_tx(w[0],int(tam),pe,f,tr),X+l/2,yb-tam*.3,1,on*q)
+          esc(cv,w[0],X,yb,tam,pe,cor,f=f,tr=tr,a=on*q)
+        X+=l+esp
+SO_SOM=[];PROPRIOS=set()
+def desenha_soft(c,t):
+  E=TEMA[EST];T=c.ini+t
+  if c.lay=="arte":cv=fundo_soft(E["bg"]).copy()
+  else:
+    cv=rosto_soft(T,W,H,c["alvo"] or .4,c["zoom"] or 1.)
+    cv=(cv*sombra_baixo()).astype(np.uint8)
+  if c["tipo"]:
+    if c["tipo"] not in COMP[EST]:raise SystemExit(f"o estilo soft não tem o componente '{c['tipo']}'. Opções: {', '.join(COMP[EST])}")
+    COMP[EST][c["tipo"]](cv,c,t)
+  if c.lay=="arte" and c["bolha"] is not False:bolha(cv,c,t)
+  leg_soft(cv,c,t);return cv
+@lru_cache(1)
+def sombra_baixo():
+  """escurece de leve a faixa da legenda, para o branco ler sobre roupa clara"""
+  y=np.arange(H)/H;return (1-.29*np.exp(-((y-.69)/.13)**2))[:,None,None].astype(np.float32)
+def quadro_soft(T):
+  i=max(k for k,c in enumerate(CENAS) if T>=c.ini-1e-6);c=CENAS[i];t=T-c.ini;B=desenha_soft(c,t);ant=CENAS[i-1] if i else None;f=ROT.get("escurecer")
+  if f and T>DUR-f:B=(B*(1-.9*io(P(T,DUR-f,f*.85)))).astype(np.uint8)
+  if not i:return B
+  tr=c["entrada"] or ("corte" if c.lay==ant.lay=="rosto" else "deslizar")
+  if tr=="corte":return B
+  A=lambda:desenha_soft(ant,ant.dur-.001)
+  if tr=="deslizar":
+    d=.27;c.som(-.06,"sopro")
+    if t<d:
+      p=1-(1-P(t+1/FPS,0,d))**4;x=int(W*(1-p))
+      if c.lay=="arte":a=A();o=a.copy();s=int(x*.25);o[:,:W]=np.roll(a,-(W-x)//4,1);o[:,x:]=B[:,:W-x] if x else B
+      else:o=B.copy();a=A();o[:,:x]=a[:,W-x:] if x else o[:,:0]
+      return o
+  elif tr=="chicote":
+    d=.27;c.som(-.12,"sopro")
+    if t<d:
+      p=t/d;k=int(150*(1-p)**1.500)|1;s=int(W*.5*(1-p)**2.500);o=np.roll(cv2.copyMakeBorder(B,0,0,s,0,cv2.BORDER_REFLECT)[:,:W],0,1) if s else B
+      return cv2.blur(o,(k,1)) if k>2 else o
+  else:raise SystemExit("entrada desconhecida no soft: "+tr)
+  return B
 # ---------- componentes: dossiê ----------
 def pessoa(cv,x,y,h,cor,esp=4,noiva=False,balanco=0.):
   q=h/100;L=lambda *p:linha(cv,[(x+a*q,y+b*q) for a,b in p],cor,esp);b=balanco*6
@@ -424,6 +662,7 @@ def p_cta(cv,c,t):
   esc(cv,(c["acao"] or "Comenta").upper(),W/2,y-105,80,850,"#FFFFFF",al="m",tr=0);s=c["palavra"].upper();F=cabe(s,200,780,900,tr=0);L=larg(s,F,900,tr=0);z=q*(1+.02*math.sin(t*5));por(cv,caixa(int(L+110),int(F*1.18),34,E["ac"]),W/2,y+60,z);im,_,b=tx(s,F,900,"#FFFFFF",tr=0);por(cv,im,W/2,y+60+(im.shape[0]/2-b+F*.36)*z,z);esc(cv,c["sub"] or "",W/2,y+235,38,650,"#FFFFFF",al="m",tr=0,a=P(t,a+.4,.15))
 COMP=dict(vitrine=dict(marcas=v_marcas,ranking=v_ranking,barras=v_barras,numero=v_numero,lista=v_lista,placar=v_placar,midia=v_midia,janela=v_janela,pergunta=v_pergunta),
  dossie=dict(frase=d_frase,tarjas=d_tarjas,numero=d_numero,multidao=d_multidao,documento=d_documento,decifrar=d_decifrar,fila=d_fila),
+ soft=dict(carrossel=s_carrossel,linha=s_linha,alternar=s_alternar,lista=s_lista,cartao=s_cartao,comentar=s_comentar,icones=s_icones,titulo=vazio),
  painel=dict(midia=p_midia,valor=p_valor,escala=p_escala,acesso=p_acesso,cta=p_cta))
 # ---------- legendas ----------
 def leg_vitrine(cv,c,t):
@@ -479,6 +718,7 @@ def desenha(c,t):
   dict(vitrine=leg_vitrine,dossie=leg_dossie,painel=leg_painel)[EST](cv,c,t);return cv
 def retr(s,d):return [float(v) for v in (s or d)]
 def quadro_saida(T):
+  if EST=="soft":return quadro_soft(T)
   i=max(k for k,c in enumerate(CENAS) if T>=c.ini-1e-6);c=CENAS[i];t=T-c.ini;B=desenha(c,t);tr=c["entrada"] or dict(vitrine="surgir",dossie="obturador",painel="corte")[EST]
   if i==0 or tr=="corte":return B
   c.som(0,dict(obturador="obturador",surgir="sopro").get(tr,"sopro"));A=lambda:desenha(CENAS[i-1],CENAS[i-1].dur-.001)
@@ -508,6 +748,9 @@ def quadro_saida(T):
   return B
 # ---------- som (sintetizado; escolha desta skill) ----------
 def efeito(k,sr=48000):
+  arq=f"{AQUI}/../sons/{k}.wav"
+  if EST=="soft" and os.path.exists(arq):
+    with wave.open(arq) as w:return np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.*NIVEL.get(k,1.)
   r=np.random.default_rng(5);n=lambda d:np.arange(int(d*sr))/sr
   def fil(x,a):return np.diff(x,prepend=0) if a else np.convolve(x,np.ones(24)/24,"same")
   if k=="grave":t=n(.55);return np.sin(2*np.pi*(46*t+30*(1-np.exp(-t*18))/18*3))*np.exp(-t*7)*.8
@@ -523,6 +766,7 @@ def efeito(k,sr=48000):
     x=np.zeros(int(.7*sr));c=efeito("clique")*.6
     for a in np.arange(0,.62,.07):i=int((a+r.random()*.02)*sr);x[i:i+len(c)]+=c
     return x
+NIVEL=dict(sopro=.85,impacto=1.,clique=.55,toque=.5,tique=.4,pop=.6,teclas=.6,aviso=.5)   # soft: efeitos discretos
 def trilha(sai_wav):
   f=f"{DIR}/audio.wav" if os.path.exists(f"{DIR}/audio.wav") else f"{DIR}/a16.wav";sr=48000
   le=lambda *a:np.frombuffer(sp.run(["ffmpeg","-v","error","-i",f,*a,"-ac","1","-ar",str(sr),"-f","f32le","-"],capture_output=True,check=True).stdout,np.float32)
@@ -532,8 +776,11 @@ def trilha(sai_wav):
   o=[]
   for a,b in SEG:
     k=x[int(a*sr):int(a*sr)+int(round((b-a)*sr))].copy();q=min(240,len(k)//2);g=np.linspace(0,1,q);k[:q]*=g;k[len(k)-q:]*=g[::-1];o.append(k)
-  v=np.concatenate(o);n=int(DUR*sr);v=np.pad(v,(0,max(0,n-len(v))))[:n];m=np.abs(v)>.02;v=v*(.13/max(1e-4,np.sqrt((v[m]**2).mean()) if m.any() else 1));s=np.zeros(n+sr);SONS.clear()
+  v=np.concatenate(o);n=int(DUR*sr);v=np.pad(v,(0,max(0,n-len(v))))[:n];m=np.abs(v)>.02;v=v*(.13/max(1e-4,np.sqrt((v[m]**2).mean()) if m.any() else 1));s=np.zeros(n+sr);SONS.clear();SO_SOM.clear()
   for i,c in enumerate(CENAS):quadro_saida(c.ini+c.dur*.5)
+  if EST=="soft":   # a legenda também marca sons; varre o vídeo em baixa cadência
+    for g in GR:quadro_saida(min(g["b"],DUR-.01)) if g["k"] else None
+    SONS.extend(x for x in SO_SOM);SONS.extend((saida_t(e["em"]),e["som"]) for e in ROT.get("sons",[]))
   for t,k in sorted(set((round(t,2),k) for t,k in SONS)):
     if 0<=t<DUR:e=efeito(k);i=int(t*sr);z=s[i:i+len(e)];z+=e[:len(z)]
   h=np.ones(int(.08*sr))/int(.08*sr);env=np.convolve(np.abs(v),h,"same");d=1-.55*np.clip(env/.07,0,1);y=v+s[:n]*d*.32*(ROT.get("efeitos",1.));np.save(sai_wav+".npy",y.astype(np.float32));y=np.tanh(y*1.05)
@@ -551,7 +798,10 @@ def carrega(d,est,rot):
   for x,y in zip(C,C[1:]):
     if abs(x["fim"]-y["ini"])>.02:raise SystemExit(f"buraco ou sobreposição entre cenas em {x['fim']} e {y['ini']}")
   PAL=[w for w in json.load(open(f"{d}/words.json",encoding="utf8")) if a-.1<=w[1] and (w[1]+w[2])/2<b];PALO=[(w,saida_t(x),saida_t(y)) for w,x,y in PAL];CENAS=[Cena(c,i) for i,c in enumerate(C)];DUR=round(CENAS[-1].fim*FPS)/FPS;GR=grupos(dict(vitrine=24,painel=21).get(est,24));DEST={norm(x) for q in ROT.get("destaques",[]) for x in q.split()};FX=None
+  if est=="soft":global PROPRIOS;PROPRIOS={norm(x) for x in ROT.get("proprios",[])};GR=monta_soft()
   if os.path.exists(f"{d}/track.json"):
+    if est=="soft":
+      global QX,TAM;q=np.array([max(p[1] for p in f["f"]) if f["f"] else np.nan for f in json.load(open(f"{d}/track.json"))],float);o=~np.isnan(q);v=cv2.VideoCapture(f"{d}/cfr.mp4");TAM=(int(v.get(4)),int(v.get(3)));QX=np.interp(np.arange(len(q)),np.flatnonzero(o),q[o]) if o.any() else None
     X=np.array([np.mean([p[:2] for p in f["f"]],0) if f["f"] else (np.nan,)*2 for f in json.load(open(f"{d}/track.json"))],float);ok=~np.isnan(X[:,0])
     if ok.any():from scipy.ndimage import gaussian_filter1d;FX=np.stack([gaussian_filter1d(np.interp(np.arange(len(X)),np.flatnonzero(ok),X[ok,k]),18) for k in(0,1)],1)
 def main():

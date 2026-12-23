@@ -1,6 +1,6 @@
-# Estilos prontos: vitrine, dossie, painel
+# Estilos prontos: vitrine, dossie, painel, soft
 
-Medidos quadro a quadro em três vídeos de referência e recriados em `scripts/estilos.py`. Saída vertical 1080×1920, 30 fps. O estilo muda paleta, fontes, legenda, transição e componentes; a fala é a mesma.
+Medidos quadro a quadro em vídeos de referência e recriados em `scripts/estilos.py`. Saída vertical 1080×1920, 30 fps. O estilo muda paleta, fontes, legenda, transição e componentes; a fala é a mesma.
 
 ## Como escolher
 
@@ -14,7 +14,9 @@ Medidos quadro a quadro em três vídeos de referência e recriados em `scripts/
 
 Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina mal com Dossiê.
 
-## O que vale para os três
+**Soft** é a quarta opção: fala direta e limpa, com a pessoa em tela cheia. Precisa de boa fala e pouca mídia; é o menos trabalhoso (seção 4).
+
+## O que vale para todos
 
 - **A animação nasce da palavra.** Todo elemento entra quando é citado. Se a fala não o cita, ele não entra.
 - **Uma ideia por tela.** Troque o visual a cada 2 a 4 s, sem deixar dois elementos disputarem o olhar.
@@ -95,6 +97,34 @@ Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina
 
 **Evite:** transição enfeitada, cartão cobrindo o rosto, texto pequeno sobre a imagem. Mídia que já tem legenda queimada compete com a etiqueta.
 
+
+## 4. Soft
+
+**Ideia:** parece que quase não houve edição. A pessoa segura o vídeo; o gráfico só aparece quando ajuda a entender.
+
+- **Cores:** fundo `#F4F3F1` com pontinhos quase invisíveis, texto `#141414`, cartões brancos, um único destaque laranja `#F0551F`. Sobre o vídeo, texto branco com sombra difusa, nunca contorno.
+- **Legenda simples:** uma linha centralizada no peito, em minúsculas; cada palavra surge ao ser dita.
+- **Legenda de ênfase:** pilha à esquerda em três pesos: linha fina pequena, palavra pesada grande, palavra em **Instrument Serif itálica**. As grandes entram por um **bloco sólido** que cobre o lugar da palavra por 3 quadros e some. Use em uma frase a cada 3 a 5 s, na palavra que carrega o sentido.
+- **Telas claras:** entram deslizando da direita em 0,27 s, com o rosto ao vivo numa bolha embaixo à direita. No máximo 3 ou 4 por minuto, de 3 a 8 s.
+- **Transição entre dois rostos:** corte seco. `chicote` (borrão lateral) só na virada de assunto, uma vez por vídeo.
+- **Câmera:** aproximação lenta de até 5%. Sem tremor, clarão, partícula, glitch ou texto atrás da pessoa.
+- **Som:** sem música. Sopro grave nas telas que deslizam, clique em botões, toque bem baixo nos blocos. Os arquivos estão em `sons/`. Impacto, só um, na abertura.
+- **Ritmo:** corte recomeços e silêncios acima de 0,3 s, mas deixe cerca de 0,13 s depois de cada frase, para respirar.
+
+| Componente | Onde | Motivo |
+|---|---|---|
+| `cartao` | sobre o rosto | dá nome a algo citado; o botão muda de estado na palavra (`clica`, `feito`) |
+| `comentar` | sobre o rosto | mostra exatamente o que escrever |
+| `icones` | sobre o rosto | curtir, seguir, estrela: um por palavra |
+| `carrossel` | tela clara | vários exemplos de uma vez; `foco` contorna um deles |
+| `linha` | tela clara | prévia com linha do tempo que enche de etiquetas |
+| `alternar` | tela clara | contraste entre duas opções; `"midia": "rosto"` mostra o próprio vídeo |
+| `lista` | tela clara | condições ou passos marcados na fala |
+
+**Legendas no roteiro:** `"legendas": ["~uma edição|*mais|_simples,"]`. `|` separa linhas; `~` fina, `*` pesada, `_` serifada. O texto precisa bater com as palavras faladas, na ordem. O que não estiver na lista vira legenda simples sozinho. A legenda desce sozinha se o queixo estiver baixo (precisa de `track.json`).
+
+**Evite:** pilha de ênfase em toda frase, mais de um cartão por vez, ícone sem função, texto sobre o rosto.
+
 ---
 
 ## Formato do roteiro
@@ -145,14 +175,24 @@ Sem dados, evite Vitrine. Sem imagens de apoio, evite Painel. Humor leve combina
 | `escala` | `niveis`, `ativo` (começa em 0), `nota`, `em` |
 | `acesso` | `itens`, `estado` (`texto`, `em`) |
 | `cta` | `acao`, `palavra`, `sub`, `em` |
+| soft (todos) | `layout` `rosto` ou `arte`; `bolha: false` tira o rosto da tela clara; `zoom`, `alvo` (altura do rosto); `entrada`: `corte`, `deslizar`, `chicote` |
+| `cartao` | `cartao` (título), `sub`, `icone`, `em`, `some`, `botao`, `clica`, `feito` |
+| `comentar` | `campo`, `em` (começa a digitar), `entra`, `some`, `dica` |
+| `icones` | `itens` (`icone`, `texto`, `em`) |
+| `carrossel` | `itens` (`midia`, `texto`), `foco`, `em` |
+| `linha` | `titulo`, `icone`, `midia`, `itens` (`texto`, `em`) |
+| `alternar` | `opcoes` (2: `texto`, `midia`; a segunda com `em`) |
+| `lista` | `titulo`, `icone`, `itens` (`texto`, `sub`, `em`, `icone`, `alerta`) |
+| soft, na raiz | `legendas`, `proprios` (nomes que mantêm maiúscula), `escurecer` (s no fim), `sons` ([{`em` em segundos do original, `som`}]) |
 
-Exemplos: `exemplos/roteiro_vitrine.json`, `roteiro_dossie.json`, `roteiro_painel.json`. Os tempos deles são fictícios.
+Ícones do Soft: `comentar curtir seguir estrela certo cadeado enviar mensagem pasta tocar brilho`, ou um PNG da pasta do roteiro.
+Exemplos: `exemplos/roteiro_vitrine.json`, `roteiro_dossie.json`, `roteiro_painel.json`, `roteiro_soft.json`. Os tempos deles são fictícios.
 
 ## Som
 
-Os efeitos são sintetizados pelo script e abaixam sozinhos sob a fala. São escolha desta skill: a medição das referências não permitiu separar com segurança efeito, música e voz. Vitrine: cliques e sopros. Dossiê: grave, obturador, carimbo. Painel: quase silencioso.
+Os efeitos são sintetizados pelo script e abaixam sozinhos sob a fala. São escolha desta skill: a medição das referências não permitiu separar com segurança efeito, música e voz. Vitrine: cliques e sopros. Dossiê: grave, obturador, carimbo. Painel: quase silencioso. Soft: usa os arquivos de `sons/`; os cliques foram escolhidos e os sopros criados por medição de espectro e duração na referência.
 
-## Criar um quarto estilo a partir de uma referência
+## Criar um novo estilo a partir de uma referência
 
 1. `ffprobe`, folha com 1 quadro por segundo e folhas densas (15 quadros por segundo) nas transições.
 2. Transcreva e ligue cada animação à palavra que a dispara.

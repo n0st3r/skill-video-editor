@@ -500,7 +500,7 @@ def main():
         return print("prévia:", saida)
     a = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{P.W}x{P.H}", "-r", str(P.fps), "-i", "-"]
     if os.path.exists(f"{pasta}/audio.wav"):
-        a += ["-i", f"{pasta}/audio.wav", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        a += ["-i", f"{pasta}/audio.wav", "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"]
     a += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", saida]
     p = sp.Popen(a, stdin=sp.PIPE)
     for n in range(P.n):

@@ -1,7 +1,7 @@
 ---
 name: edicao-video
 license: MIT
-description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece três estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário) e Painel (notícia em tela dividida). Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente. Para motion design ou animação do zero, prefira motion-pop.
+description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece quatro estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário), Painel (notícia em tela dividida) e Soft (simples, limpo e orgânico) - além da edição de impacto com explosões e 3D. Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente. Para motion design ou animação do zero, prefira motion-pop.
 ---
 
 # Edição de vídeo
@@ -17,12 +17,13 @@ Antes do roteiro, defina o estilo. Se o usuário já indicou um, use-o. Se não 
 | **1. Vitrine** | Fundo claro, cartões, gráficos e números animados; um objeto se transforma na próxima cena | comparação, números, tecnologia, tutorial |
 | **2. Dossiê** | Quase preto, vermelho e osso; palavras montadas no ritmo da voz, tarjas e desenhos de linha | história, polêmica, curiosidade |
 | **3. Painel** | Tela dividida: imagens em cima, rosto embaixo, etiqueta na divisão; corte seco | notícia, novidade, lista de fatos |
+| **4. Soft** | A pessoa em tela cheia, legenda em três pesos, poucos cartões brancos e telas claras com o rosto numa bolha; sem música | fala direta, dica, bastidor, pedido de edição "simples", "clean" ou "sem cara de IA" |
 
 **Edição de impacto** (tremor, glitch, clarão, quebra de logo, explosões, texto gigante, robô ou objeto 3D, trilha e efeitos sonoros): leia [referencias/efeitos.md](referencias/efeitos.md) e use `efeitos.py`, `explosao.py` e `som.py`. Se o usuário fala pedidos dentro do próprio vídeo, siga-os e tire essas frases do corte final.
 
 Também existe a edição **livre** (seções 4 a 8): legenda com contorno, texto atrás da pessoa, fogo e VFX. Use-a quando pedirem esses efeitos.
 
-**Num dos três estilos, leia [referencias/estilos.md](referencias/estilos.md) e siga-o.** Ele substitui as seções 4, 5, 5b e 8 no que for diferente: nada de legenda com contorno, tremor, clarão ou texto atrás da pessoa. Corte de silêncio, áudio, conferência e limites continuam valendo.
+**Num dos quatro estilos, leia [referencias/estilos.md](referencias/estilos.md) e siga-o.** Ele substitui as seções 4, 5, 5b e 8 no que for diferente: nada de legenda com contorno, tremor, clarão ou texto atrás da pessoa. Corte de silêncio, áudio, conferência e limites continuam valendo.
 
 ```powershell
 python scripts/estilos.py still pasta vitrine roteiro.json previa.jpg
@@ -62,7 +63,7 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 | `legendas.py` | `pasta saida.mp4 [largura altura]` | vídeo com legenda dinâmica; se houver `track.json`, o corte segue o rosto |
 | `recortar.py` | `pasta [ini-fim,ini-fim]` | `alpha.mkv` cinza sem perda; recorta só os trechos pedidos, em segundos |
 | `cortes.py` | `pasta ini fim [limiar_dB] [pausa_min]` | `seg.json` com os trechos falados; avisa palavra que ficou quase toda fora |
-| `estilos.py` | `still\|render pasta estilo roteiro.json saida` | folha de prévia ou MP4 pronto num dos três estilos |
+| `estilos.py` | `still\|render pasta estilo roteiro.json saida` | folha de prévia ou MP4 pronto num dos quatro estilos |
 | `efeitos.py` | `still\|render pasta fx.json saida` | transições, VFX, texto atrás, neon, cacos, legendas em pílula |
 | `explosao.py` | `saida.npy [semente] [tipo] [quadros]` | explosão volumétrica para o `efeitos.py` (precisa de `numba`) |
 | `som.py` | `pasta som.json entrada.mp4 saida.mp4` | voz tratada, trilha própria, efeitos, −14 LUFS |
@@ -70,6 +71,7 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 
 `exemplos/roteiro_*.json` mostram o formato de cada estilo. Os demais arquivos de `exemplos/` vêm de projetos reais. **São referência, não ferramentas prontas:** tempos, textos, resolução (848×478 → 1920×1080) e posições estão fixos. Copie e adapte.
 - `dinamico.py` + `dinamico_som.py`: **melhor ponto de partida para vídeo vertical falado.** Cortes, câmera virtual, texto e objetos atrás, cartões, logos, 3D e legendas, tudo em listas (`SEG`, `BIG`, `FRONT`, `BACK`, `EMP`). `info` lista tempos e grava `trechos.txt` para o recorte; `still` testa quadros; `render` gera um trecho.
+- `../sons/`: efeitos curtos do Soft (cliques CC0 e sons próprios); podem ser usados em qualquer edição.
 - `sim.py`: fogo por simulação de fluido seguindo a mão.
 - `comp.py`: composição do projeto do fogo; lê o antigo `alpha.npy`, troque pela leitura de `alpha.mkv` (função `alpha` de `dinamico.py`) (texto atrás, fogo, luz 3D, faíscas, zoom, legendas).
 - `wb.py`: estabiliza cor e exposição. `sfx.py`: efeitos sonoros sintetizados.

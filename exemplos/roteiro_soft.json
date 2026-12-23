@@ -1,0 +1,106 @@
+{
+ "estilo": "soft",
+ "cenas": [
+  {
+   "ini": 0,
+   "fim": 2.5,
+   "layout": "rosto",
+   "tipo": "cartao",
+   "icone": "pasta",
+   "sub": "novo",
+   "cartao": "guia de receitas",
+   "em": 0.5,
+   "botao": "abrir",
+   "clica": 1.6,
+   "feito": "aberto"
+  },
+  {
+   "ini": 2.5,
+   "fim": 5,
+   "layout": "arte",
+   "tipo": "carrossel",
+   "itens": [
+    {
+     "midia": "#0E4E7A,#4FA3D1",
+     "texto": "um"
+    },
+    {
+     "midia": "#7A3CFF,#C9B2FF",
+     "texto": "dois"
+    },
+    {
+     "midia": "#1E9E5A,#B7E4C7",
+     "texto": "três"
+    }
+   ],
+   "foco": 1,
+   "em": 3.8
+  },
+  {
+   "ini": 5,
+   "fim": 7.5,
+   "layout": "arte",
+   "tipo": "lista",
+   "titulo": "antes de começar",
+   "icone": "certo",
+   "itens": [
+    {
+     "texto": "separar os itens",
+     "em": 5.5
+    },
+    {
+     "texto": "conferir o tempo",
+     "em": 6.3
+    }
+   ]
+  },
+  {
+   "ini": 7.5,
+   "fim": 10,
+   "layout": "arte",
+   "tipo": "alternar",
+   "bolha": false,
+   "opcoes": [
+    {
+     "texto": "completa",
+     "midia": "#0E4E7A,#4FA3D1"
+    },
+    {
+     "texto": "simples",
+     "midia": "rosto",
+     "em": 8.8
+    }
+   ]
+  },
+  {
+   "ini": 10,
+   "fim": 12.5,
+   "layout": "rosto",
+   "entrada": "deslizar",
+   "tipo": "comentar",
+   "campo": "Receita",
+   "em": 11
+  },
+  {
+   "ini": 12.5,
+   "fim": 15,
+   "layout": "rosto",
+   "tipo": "icones",
+   "itens": [
+    {
+     "icone": "curtir",
+     "texto": "curte",
+     "em": 12.9
+    },
+    {
+     "icone": "seguir",
+     "texto": "segue",
+     "em": 13.6
+    }
+   ]
+  }
+ ],
+ "proprios": [],
+ "legendas": [],
+ "escurecer": 0.4
+}
