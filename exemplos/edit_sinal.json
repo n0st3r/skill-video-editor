@@ -1,0 +1,25 @@
+{
+ "largura": 1080,
+ "altura": 1440,
+ "bpm": 108.8,
+ "inicio": 0,
+ "grao": 0.02,
+ "halo": 0.3,
+ "cenas": [
+  {"src": "gera:painel", "bat": 4, "logo_texto": "MARCA", "logo_tam_px": 230, "logo_degraus": true, "pulso": 0.03, "p": {"titulo": "SINAL / 00", "centro": "fibras", "pc": {"cor": "#FFFFFF"}}},
+  {"src": "gera:painel", "bat": 1, "tinta": "#FF9A4D", "p": {"titulo": "SINAL / 01", "centro": "globo"}},
+  {"src": "gera:painel", "bat": 1, "tinta": "#FF3EC8", "p": {"titulo": "SINAL / 02", "centro": "toro"}},
+  {"src": "gera:painel", "bat": 1, "grade": "mono", "p": {"titulo": "SINAL / 03", "centro": "galaxia", "pc": {"cor": "#FFFFFF"}}},
+  {"src": "gera:painel", "bat": 1, "grade": "mono", "negativo": true, "entra": "circulo", "p": {"titulo": "SINAL / 03", "centro": "galaxia", "pc": {"cor": "#FFFFFF"}}},
+  {"src": "gera:painel", "bat": 1, "tinta": "#E8A33D", "p": {"titulo": "SINAL / 04", "centro": "anel"}, "zoom": [1.25, 1.0], "zoom_curva": "rapida"},
+  {"src": "gera:painel", "bat": 1, "tinta": "#FF2E63", "p": {"titulo": "SINAL / 05", "centro": "fibras"}},
+  {"src": "gera:codigo", "bat": 1, "tinta": "#35E0C8"},
+  {"src": "gera:painel", "bat": 1, "tinta": "#48FF62", "p": {"titulo": "SINAL / 06", "centro": "globo"}},
+  {"src": "gera:painel", "bat": 1, "tinta": "#9FB6D8", "p": {"titulo": "SINAL / 07", "centro": "toro"}},
+  {"src": "gera:painel", "bat": 3, "sai": "preto", "tinta": "#E9A27C", "p": {"titulo": "SINAL / 08", "centro": "fibras"}}
+ ],
+ "sfx": [
+  [4, "impacto", 0.7],
+  [8, "whoosh", 0.4]
+ ]
+}

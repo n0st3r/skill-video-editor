@@ -1,7 +1,7 @@
 ---
 name: edicao-video
 license: MIT
-description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece quatro estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário), Painel (notícia em tela dividida) e Soft (simples, limpo e orgânico) - além da edição de impacto com explosões e 3D. Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente. Para motion design ou animação do zero, prefira motion-pop.
+description: Edita vídeos reais gravados (celular, câmera, tela) de ponta a ponta com FFmpeg e Python locais - legendas dinâmicas palavra por palavra, texto atrás da pessoa, fogo e outros VFX presos à mão com luz no rosto, remoção de fundo, rastreio, correção de cor, cortes de silêncio, zoom, versão vertical, logos e cartões animados, modelos 3D, efeitos sonoros e áudio nivelado. Oferece quatro estilos prontos à escolha - Vitrine (claro, dados animados), Dossiê (escuro, documentário), Painel (notícia em tela dividida) e Soft (simples, limpo e orgânico) - além da edição de impacto com explosões e 3D e de oito modelos de EDIT na batida da música (Sinal, Evolução, Virada, Mono, Brasa, Rampa, Álbum, Letreiro). Use quando pedirem para editar, legendar, cortar, melhorar ou pôr efeitos em um vídeo existente, ou para fazer um edit, velocity, montagem na batida ou vídeo de fotos com música. Para propaganda ou motion design que não seja edit, prefira motion-pop.
 ---
 
 # Edição de vídeo
@@ -19,6 +19,8 @@ Antes do roteiro, defina o estilo. Se o usuário já indicou um, use-o. Se não 
 | **3. Painel** | Tela dividida: imagens em cima, rosto embaixo, etiqueta na divisão; corte seco | notícia, novidade, lista de fatos |
 | **4. Soft** | A pessoa em tela cheia, legenda em três pesos, poucos cartões brancos e telas claras com o rosto numa bolha; sem música | fala direta, dica, bastidor, pedido de edição "simples", "clean" ou "sem cara de IA" |
 
+**Edit** (montagem na batida, velocity, "faz um edit"): é outro formato, guiado pela música. Veja a seção 0b.
+
 **Edição de impacto** (tremor, glitch, clarão, quebra de logo, explosões, texto gigante, robô ou objeto 3D, trilha e efeitos sonoros): leia [referencias/efeitos.md](referencias/efeitos.md) e use `efeitos.py`, `explosao.py` e `som.py`. Se o usuário fala pedidos dentro do próprio vídeo, siga-os e tire essas frases do corte final.
 
 Também existe a edição **livre** (seções 4 a 8): legenda com contorno, texto atrás da pessoa, fogo e VFX. Use-a quando pedirem esses efeitos.
@@ -31,6 +33,42 @@ python scripts/estilos.py render pasta vitrine roteiro.json saida.mp4 4
 ```
 
 Antes, rode `preparar.py`, `transcrever.py`, `rastrear.py` (para o enquadramento seguir o rosto) e, para tirar pausas, `cortes.py`. Rode `still` e olhe a folha antes de `render`. Trocar de estilo exige outro roteiro, pois cada um tem seus componentes.
+
+## 0b. Edits na batida
+
+Leia [referencias/edits.md](referencias/edits.md): receita de cada modelo, todos os campos e código para copiar.
+
+| Modelo | Como é | Base pronta |
+|---|---|---|
+| **Sinal** | painéis de dados, uma cor por batida, logo em degraus | `edit_sinal.json` |
+| **Evolução** | páginas editoriais de layout fixo, entrada digital, marca-texto | `edit_evolucao.json` |
+| **Virada** | reação com contador, gráfico que dispara, corte para a montagem | `edit_virada.json` |
+| **Mono** | preto e branco com grão, logo pequeno no centro | `edit_mono.json` |
+| **Brasa** | preto, laranja e creme; palavra gigante, silêncio e drop | `edit_brasa.json` |
+| **Rampa** | rápido-lento-rápido no gesto | `edit_rampa.json` |
+| **Álbum** | fotos com moldura caindo na batida, túnel e cubo | `edit_album.json` |
+| **Letreiro** | uma palavra gigante por batida | `edit_letreiro.json` |
+
+```powershell
+python scripts/batida.py pasta/musica.mp3
+python scripts/edits.py still pasta pasta/roteiro.json folha.jpg
+python scripts/edits.py render pasta pasta/roteiro.json edit.mp4 3
+python scripts/edits.py confere pasta pasta/roteiro.json edit.mp4
+```
+
+Roteiro mínimo, com durações em batidas (`bat`). Troque `gera:...` por clipes ou fotos do usuário:
+
+```json
+{"largura": 1080, "altura": 1920, "bpm": 120, "inicio": 0, "grade": "brasa", "halo": 0.4, "grao": 0.03,
+ "cenas": [
+  {"src": "gera:tunel", "bat": 1, "palavra": "cria", "reflexo": true},
+  {"src": "gera:tunel", "bat": 1, "segue": true},
+  {"src": "gera:hiper", "bat": 1, "entra": "radial"},
+  {"src": "gera:anel", "bat": 3, "entra": "clarao", "logo_texto": "Seu nome", "logo_fonte": "serif", "logo_tam_px": 170, "sai": "preto"}],
+ "sfx": [[2, "whoosh", 0.5], [3, "impacto", 0.8]]}
+```
+
+Escolha pelo material: muitos clipes diferentes → Mono ou Brasa; poucos clipes com gesto → Rampa; só fotos → Álbum; só ideia ou texto → Letreiro, Sinal ou Evolução; vídeo com fala engraçada → Virada. Misturar é permitido, com uma paleta só.
 
 ## 1. Fluxo
 
@@ -67,9 +105,11 @@ env/Scripts/python "$env:USERPROFILE/.claude/skills/edicao-video/scripts/modelos
 | `efeitos.py` | `still\|render pasta fx.json saida` | transições, VFX, texto atrás, neon, cacos, legendas em pílula |
 | `explosao.py` | `saida.npy [semente] [tipo] [quadros]` | explosão volumétrica para o `efeitos.py` (precisa de `numba`) |
 | `som.py` | `pasta som.json entrada.mp4 saida.mp4` | voz tratada, trilha própria, efeitos, −14 LUFS |
+| `batida.py` | `musica [bpm]` | `bpm`, `inicio` e `drop` da música |
+| `edits.py` | `still\|render\|confere pasta roteiro.json saida` | edit de vários clipes, fotos e cenas geradas, com cortes na batida |
 | `rastrear.py` | `pasta` | `track.json`: `h` = mãos (21 pontos), `f` = rosto |
 
-`exemplos/roteiro_*.json` mostram o formato de cada estilo. Os demais arquivos de `exemplos/` vêm de projetos reais. **São referência, não ferramentas prontas:** tempos, textos, resolução (848×478 → 1920×1080) e posições estão fixos. Copie e adapte.
+`exemplos/roteiro_*.json` mostram o formato de cada estilo, `edit_*.json` são os oito edits prontos para adaptar e `cenas_extra.py` traz cenas geradas para copiar. Os demais arquivos de `exemplos/` vêm de projetos reais. **São referência, não ferramentas prontas:** tempos, textos, resolução (848×478 → 1920×1080) e posições estão fixos. Copie e adapte.
 - `dinamico.py` + `dinamico_som.py`: **melhor ponto de partida para vídeo vertical falado.** Cortes, câmera virtual, texto e objetos atrás, cartões, logos, 3D e legendas, tudo em listas (`SEG`, `BIG`, `FRONT`, `BACK`, `EMP`). `info` lista tempos e grava `trechos.txt` para o recorte; `still` testa quadros; `render` gera um trecho.
 - `../sons/`: efeitos curtos do Soft (cliques CC0 e sons próprios); podem ser usados em qualquer edição.
 - `sim.py`: fogo por simulação de fluido seguindo a mão.

@@ -1,0 +1,28 @@
+{
+ "largura": 1080,
+ "altura": 1080,
+ "bpm": 90,
+ "inicio": 0,
+ "entra": "digital",
+ "grao": 0.02,
+ "cenas": [
+  {"src": "gera:titulo", "bat": 2, "p": {"sobre": "Diário de um projeto", "titulo": "Versão 1", "data": "14.03.2026", "corpo": "A primeira versão nasceu num fim de semana. Era simples, tinha poucos botões e já resolvia o problema principal de quem usava todo dia."}, "zoom": [1, 1.03]},
+  {"src": "gera:titulo", "bat": 2, "p": {"itens": ["Ideia", "Rascunho", "Teste", "Entrega"], "marca": "4 etapas, 1 semana"}, "zoom": [1, 1.03]},
+  {"src": "gera:titulo", "bat": 2, "p": {"tema": "noite", "titulo": "Versão 2", "data": "20.06.2026", "corpo": "A segunda versão ganhou modo escuro, busca e atalhos. O código ficou menor e o tempo de abertura caiu."}, "zoom": [1, 1.03]},
+  {"src": "gera:titulo", "bat": 2, "p": {"fundo": "faixas", "escuro": 1, "titulo": "Versão 3", "data": "02.09.2026"}, "zoom": [1, 1.03]},
+  {"src": "gera:codigo", "bat": 1},
+  {"src": "gera:editor", "bat": 1},
+  {"src": "gera:globo", "bat": 2, "zoom": [0.75, 1.35], "p": {"raio": 0.4, "rotas": 4}, "logo_texto": "Versão 4", "logo_fonte": "serif", "logo_tam_px": 150, "entra": "digital"},
+  {"src": "gera:globo", "bat": 2, "entra": "clarao", "zoom": [1.0, 1.05], "p": {"raio": 0.42, "rotas": 8, "giro": 1.2}, "logo_texto": "Versão 4", "logo_fonte": "serif", "logo_tam_px": 170},
+  {"src": "gera:titulo", "bat": 3, "p": {"titulo": "Seu projeto", "data": "disponível agora"}, "zoom": [1, 1.03]}
+ ],
+ "sfx": [
+  [0, "digital", 0.4],
+  [2, "digital", 0.5],
+  [4, "digital", 0.5],
+  [6, "digital", 0.5],
+  [12, "riser", 0.5],
+  [12, "impacto", 0.8],
+  [14, "boom", 0.6]
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "bpm": 112,
+ "inicio": 0,
+ "grao": 0.03,
+ "cenas": [
+  {"src": "gera:cor", "bat": 1, "p": {"cor": "#0F0E0D"}, "palavra": "PARA", "cor": "#FFF1DC", "fonte": "impacto", "brilho": false, "escurece": 0},
+  {"src": "gera:cor", "bat": 1, "p": {"cor": "#0F0E0D"}, "palavra": "TUDO", "cor": "#FF8A47", "fonte": "impacto", "brilho": false, "escurece": 0},
+  {"src": "gera:cor", "bat": 2, "p": {"cor": "#D9572B"}, "palavra": "OLHA", "cor": "#14100D", "fonte": "impacto", "brilho": false, "escurece": 0, "entra": "borrao"},
+  {"src": "gera:cor", "bat": 1, "p": {"cor": "#D9572B"}, "palavra": "ISSO", "cor": "#FFF1DC", "fonte": "impacto", "brilho": false, "escurece": 0, "tremor": 20},
+  {"src": "clipe1.mp4", "bat": 2, "ini": 2, "palavra": "AQUI", "fonte": "impacto", "cor": "#FFF1DC", "brilho": false, "escurece": 0.35, "entra": "radial"},
+  {"src": "gera:cor", "bat": 0.5, "p": {"cor": "#0F0E0D"}, "palavra": "SEM", "cor": "#FFF1DC", "fonte": "impacto", "brilho": false, "escurece": 0},
+  {"src": "gera:cor", "bat": 0.5, "p": {"cor": "#0F0E0D"}, "palavra": "EXAGERO", "cor": "#FFF1DC", "fonte": "impacto", "brilho": false, "escurece": 0},
+  {"src": "gera:cor", "bat": 0.5, "p": {"cor": "#0F0E0D"}, "palavra": "SÓ", "cor": "#FFF1DC", "fonte": "impacto", "brilho": false, "escurece": 0},
+  {"src": "gera:cor", "bat": 1.5, "p": {"cor": "#0F0E0D"}, "palavra": "RITMO", "cor": "#FF8A47", "fonte": "impacto", "brilho": false, "escurece": 0, "entra": "fatias"},
+  {"src": "gera:cor", "bat": 3, "p": {"cor": "#F2E8D8"}, "palavra": "SEGUE", "cor": "#14100D", "fonte": "impacto", "brilho": false, "escurece": 0, "entra": "circulo", "sai": "preto"}
+ ],
+ "sfx": [
+  [2, "impacto", 0.7],
+  [5, "whoosh", 0.6],
+  [8.5, "boom", 0.6]
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "bpm": 120,
+ "inicio": 0,
+ "grade": "vivo",
+ "halo": 0.3,
+ "entra": "corte",
+ "cenas": [
+  {"src": "clipe1.mp4", "bat": 2, "ini": 0, "rampa": [0.35, 3.2], "zoom": [1.05, 1.2], "pulso": 0.05},
+  {"src": "clipe2.mp4", "bat": 2, "ini": 1, "rampa": [0.35, 3.2], "zoom": [1.2, 1.05], "entra": "chicote"},
+  {"src": "clipe3.mp4", "bat": 2, "ini": 1, "rampa": [0.35, 3.2], "zoom": [1.05, 1.2], "entra": "radial", "tremor": 16},
+  {"src": "clipe1.mp4", "bat": 0.5, "ini": 5, "zoom": [1.3, 1.2]},
+  {"src": "clipe2.mp4", "bat": 0.5, "ini": 5, "zoom": [1.1, 1.2]},
+  {"src": "clipe3.mp4", "bat": 0.5, "ini": 5, "zoom": [1.3, 1.2]},
+  {"src": "clipe1.mp4", "bat": 0.5, "ini": 7, "zoom": [1.1, 1.2]},
+  {"src": "clipe2.mp4", "bat": 4, "ini": 7, "rampa": [0.3, 2.5], "entra": "clarao", "tremor": 26, "sai": "preto"}
+ ],
+ "sfx": [
+  [2, "whoosh", 0.5],
+  [4, "whoosh", 0.5],
+  [8, "riser", 0.5],
+  [8, "impacto", 0.9]
+ ]
+}

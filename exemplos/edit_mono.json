@@ -1,0 +1,30 @@
+{
+ "largura": 1920,
+ "altura": 1080,
+ "bpm": 144.4,
+ "inicio": 0,
+ "grade": "mono",
+ "grao": 0.045,
+ "halo": 0.25,
+ "entra": "fusao",
+ "rodape": "SEU NOME, 2026",
+ "cenas": [
+  {"src": "gera:fibras", "bat": 2},
+  {"src": "gera:galaxia", "bat": 2, "ini": 0, "logo_texto": "ESTÚDIO", "entra": "liquido"},
+  {"src": "clipe3.mp4", "bat": 1, "ini": 1, "logo_texto": "RITMO", "foco": [0.5, 0.35]},
+  {"src": "clipe1.mp4", "bat": 1, "ini": 3, "logo_texto": "FOCO", "foco": [0.5, 0.35], "entra": "radial"},
+  {"src": "gera:hiper", "bat": 1, "ini": 0, "logo_texto": "IMPULSO", "sai": "radial"},
+  {"src": "clipe2.mp4", "bat": 1, "ini": 4, "logo_texto": "FORMA", "foco": [0.5, 0.35], "entra": "borrao"},
+  {"src": "clipe3.mp4", "bat": 1, "ini": 4, "logo_texto": "DETALHE", "foco": [0.5, 0.35]},
+  {"src": "gera:toro", "bat": 1, "ini": 0, "logo_texto": "CÓDIGO", "entra": "radial", "p": {"tam": 1.5}},
+  {"src": "clipe1.mp4", "bat": 3, "ini": 6, "logo_texto": "LUZ", "foco": [0.5, 0.35]},
+  {"src": "clipe2.mp4", "bat": 1, "ini": 7, "logo_texto": "CORTE", "foco": [0.5, 0.35], "entra": "borrao"},
+  {"src": "gera:globo", "bat": 1, "ini": 0, "logo_texto": "MUNDO", "p": {"raio": 0.42}},
+  {"src": "clipe3.mp4", "bat": 1, "ini": 7, "logo_texto": "SOM", "foco": [0.5, 0.35], "entra": "radial"},
+  {"src": "clipe1.mp4", "bat": 4, "ini": 8, "logo_texto": "FIM", "foco": [0.5, 0.35], "sai": "preto"}
+ ],
+ "sfx": [
+  [2, "impacto", 0.6],
+  [10, "boom", 0.5]
+ ]
+}

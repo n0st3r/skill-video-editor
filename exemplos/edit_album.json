@@ -1,0 +1,29 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "bpm": 100,
+ "inicio": 0,
+ "grao": 0.035,
+ "entra": "corte",
+ "cenas": [
+  {"src": "gera:cor", "bat": 2, "p": {"cor": "#15120F"}, "palavra": "2026", "fonte": "serif", "cor": "#F6E7CF", "brilho": false, "escurece": 0},
+  {"src": "foto1.jpg", "bat": 2, "moldura": true, "zoom": [1, 1.05]},
+  {"src": "foto2.jpg", "bat": 1, "moldura": true, "zoom": [1, 1.05]},
+  {"src": "foto3.jpg", "bat": 1, "moldura": true, "zoom": [1, 1.05]},
+  {"src": "foto4.jpg", "bat": 2, "moldura": true, "zoom": [1, 1.05]},
+  {"src": "foto1.jpg", "bat": 0.5, "zoom": [1.3, 1.35]},
+  {"src": "foto2.jpg", "bat": 0.5, "zoom": [1.3, 1.35]},
+  {"src": "foto3.jpg", "bat": 0.5, "zoom": [1.3, 1.35]},
+  {"src": "foto4.jpg", "bat": 0.5, "zoom": [1.3, 1.35]},
+  {"src": "gera:tunel", "bat": 2, "p": {"imagens": ["foto1.jpg", "foto2.jpg", "foto3.jpg", "foto4.jpg"]}, "entra": "clarao"},
+  {"src": "gera:cubo", "bat": 2, "p": {"imagens": ["foto1.jpg", "foto2.jpg", "foto3.jpg", "foto4.jpg"]}},
+  {"src": "foto1.jpg", "bat": 3, "moldura": true, "zoom": [1, 1.05], "sai": "preto"}
+ ],
+ "sfx": [
+  [2, "clique", 0.8],
+  [4, "clique", 0.8],
+  [5, "clique", 0.8],
+  [6, "clique", 0.8],
+  [10, "impacto", 0.6]
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "largura": 1080,
+ "altura": 1920,
+ "bpm": 94.7,
+ "inicio": 0,
+ "grade": "brasa",
+ "halo": 0.45,
+ "grao": 0.03,
+ "musica_bat": 2,
+ "cenas": [
+  {"src": "clipe1.mp4", "bat": 1, "ini": 0, "entra": "fatias"},
+  {"src": "gera:galaxia", "bat": 1, "negativo": true, "entra": "fatias", "zoom": [1.3, 1.35]},
+  {"src": "gera:anel", "bat": 2, "entra": "clarao"},
+  {"src": "clipe2.mp4", "bat": 1, "palavra": "vê", "reflexo": true, "ini": 1, "zoom": [1.1, 1.25]},
+  {"src": "clipe2.mp4", "bat": 1, "segue": true, "reflexo": true},
+  {"src": "gera:galaxia", "bat": 0.5, "reflexo": true},
+  {"src": "clipe3.mp4", "bat": 0.5, "ini": 1, "reflexo": true},
+  {"src": "gera:tunel", "bat": 1, "palavra": "lê", "reflexo": true},
+  {"src": "gera:tunel", "bat": 1, "segue": true, "reflexo": true},
+  {"src": "gera:toro", "bat": 0.5, "reflexo": true, "p": {"tam": 1.4}},
+  {"src": "gera:fibras", "bat": 0.5, "reflexo": true},
+  {"src": "gera:codigo", "bat": 1, "palavra": "escreve", "reflexo": true},
+  {"src": "gera:codigo", "bat": 1, "segue": true, "reflexo": true},
+  {"src": "gera:cubo", "bat": 1, "reflexo": true},
+  {"src": "gera:prompt", "bat": 4, "grade": "nenhuma", "p": {"texto": "faça algo incrível", "dur": 1.5, "apaga": 1.95}},
+  {"src": "gera:anel", "bat": 1, "vel": 0.6, "entra": "clarao"},
+  {"src": "gera:grade", "bat": 1, "entra": "radial", "zoom": [1, 1.3]},
+  {"src": "gera:hiper", "bat": 1, "palavra": "cria", "reflexo": true},
+  {"src": "gera:hiper", "bat": 1, "segue": true, "reflexo": true},
+  {"src": "clipe1.mp4", "bat": 1, "ini": 4, "reflexo": true, "entra": "radial"},
+  {"src": "gera:anel", "bat": 4, "entra": "clarao", "sai": "preto", "logo_texto": "Seu nome", "logo_fonte": "serif", "logo_tam_px": 190}
+ ],
+ "sfx": [
+  [2, "impacto", 0.8],
+  [17.5, "riser", 0.6],
+  [17.5, "boom", 0.9],
+  [22.5, "impacto", 0.8]
+ ]
+}
